@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Quiz Pengetahuan Umum</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  font-family: "Segoe UI", sans-serif;
+}
+
+body {
+  background: radial-gradient(circle at top, #0a1a2a, #000);
+  min-height: 100vh;
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #e6faff;
+}
+
+.card {
+  background: #050e18;
+  width: 90%;
+  max-width: 650px;
+  padding: 25px;
+  border-radius: 18px;
+  box-shadow:
+    0 0 15px rgba(0, 200, 255, 0.4),
+    0 0 40px rgba(0, 200, 255, 0.2);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.timer {
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-weight: bold;
+  color: #7de8ff;
+  border: 1px solid #00c8ff;
+  box-shadow: 0 0 10px #00c8ff;
+}
+
+.soal {
+  margin-top: 22px;
+  font-size: 18px;
+}
+
+.opsi label {
+  display: block;
+  padding: 12px;
+  margin-top: 10px;
+  border-radius: 12px;
+  border: 1px solid #1b3b4f;
+  cursor: pointer;
+  background: rgba(0, 40, 60, 0.6);
+}
+
+.opsi label:hover {
+  box-shadow: 0 0 12px #00c8ff;
+}
+
+input[type="radio"] {
+  accent-color: #00e5ff;
+  margin-right: 8px;
+}
+
+button {
+  width: 100%;
+  margin-top: 25px;
+  padding: 14px;
+  font-size: 16px;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #00c8ff, #0077ff);
+  color: #000;
+  cursor: pointer;
+  box-shadow: 0 0 20px rgba(0, 200, 255, 0.6);
+}
+
+.hasil {
+  margin-top: 25px;
+  text-align: center;
+  font-size: 18px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+  <div class="header">
+    <h2>Quiz Pengetahuan Umum</h2>
+    <div class="timer" id="timer">05:00</div>
+  </div>
+
+  <div id="quiz"></div>
+  <button onclick="selesai()">Selesai</button>
+  <div class="hasil" id="hasil"></div>
+</div>
+
+<script>
+// ===== DATA SOAL =====
+const soal = [
+  { q:"Ibu kota Indonesia adalah?", opsi:["Bandung","Surabaya","Jakarta"], benar:2 },
+  { q:"2 + 3 = ?", opsi:["4","6","5"], benar:2 },
+  { q:"Warna bendera Indonesia?", opsi:["Merah Putih","Biru Putih","Merah Kuning"], benar:0 },
+  { q:"Matahari terbit dari arah?", opsi:["Barat","Timur","Selatan"], benar:1 },
+  { q:"10 - 4 = ?", opsi:["6","5","7"], benar:0 },
+  { q:"Hewan berkaki empat?", opsi:["Ayam","Ikan","Kucing"], benar:2 },
+  { q:"Air membeku pada suhu?", opsi:["10°C","0°C","100°C"], benar:1 },
+  { q:"Planet tempat kita tinggal?", opsi:["Mars","Bumi","Venus"], benar:1 },
+  { q:"Alat untuk menulis?", opsi:["Penghapus","Buku","Pensil"], benar:2 },
+  { q:"Siang hari terlihat?", opsi:["Matahari","Bulan","Bintang"], benar:0 },
+  { q:"5 x 2 = ?", opsi:["10","12","7"], benar:0 },
+  { q:"Hewan yang bisa terbang?", opsi:["Kucing","Kuda","Burung"], benar:2 },
+  { q:"Alat untuk melihat waktu?", opsi:["Sepatu","Jam","Piring"], benar:1 },
+  { q:"Malam hari terlihat?", opsi:["Bulan","Matahari","Pelangi"], benar:0 },
+  { q:"1 lusin sama dengan?", opsi:["10","20","12"], benar:2 }
+];
+
+// ===== RENDER =====
+const quiz = document.getElementById("quiz");
+soal.forEach((s, i) => {
+  quiz.innerHTML += `
+    <div class="soal">${i+1}. ${s.q}</div>
+    <div class="opsi">
+      ${s.opsi.map((o,j)=>`
+        <label>
+          <input type="radio" name="q${i}" value="${j}">
+          ${String.fromCharCode(65+j)}. ${o}
+        </label>
+      `).join("")}
+    </div>
+  `;
+});
+
+// ===== TIMER =====
+let waktu = 300;
+const timerEl = document.getElementById("timer");
+let t = setInterval(() => {
+  let m = Math.floor(waktu/60);
+  let d = waktu%60;
+  timerEl.textContent = `${m}:${d<10?"0"+d:d}`;
+  waktu--;
+  if (waktu < 0) selesai();
+}, 1000);
+
+// ===== SELESAI =====
+function selesai() {
+  clearInterval(t);
+  let skor = 0;
+  soal.forEach((s,i)=>{
+    const j = document.querySelector(`input[name="q${i}"]:checked`);
+    if (j && Number(j.value) === s.benar) skor++;
+  });
+
+  const pesan = skor >= 10
+    ? "Mantap, terus tingkatkan lagi pengetahuan umum anda!"
+    : "Mantap, tetap belajar dan jangan lupa untuk terus semangat!";
+
+  document.getElementById("hasil").innerHTML =
+    `Skor Anda: <b>${skor} / 15</b><br>${pesan}`;
+}
+</script>
+
+</body>
+</html>
